@@ -8,6 +8,7 @@ import (
 	"io"
 
 	"github.com/gen2brain/avif"
+	gavif "github.com/gen2brain/gav1d/avif"
 
 	"github.com/coalaura/ffwebp/internal/codec"
 	"github.com/coalaura/ffwebp/internal/logx"
@@ -99,11 +100,11 @@ func (impl) Sniff(reader io.ReaderAt) (int, []byte, error) {
 }
 
 func (impl) Decode(reader io.Reader) (image.Image, error) {
-	return avif.Decode(reader)
+	return gavif.Decode(reader)
 }
 
 func (impl) DecodeAll(reader io.Reader) (*codec.Animation, error) {
-	anim, err := avif.DecodeAll(reader)
+	anim, err := gavif.DecodeAll(reader)
 	if err != nil {
 		return nil, err
 	}

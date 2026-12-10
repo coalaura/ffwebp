@@ -168,6 +168,7 @@ func TestCLI_SVGDimensions(t *testing.T) {
 		{name: "intrinsic", width: 80, height: 40},
 		{name: "both", flags: []string{"--svg.width", "24", "--svg.height", "18"}, width: 24, height: 18},
 		{name: "width", flags: []string{"--svg.width", "24"}, width: 24, height: 12},
+		{name: "width-rounded-down", flags: []string{"--svg.width", "25"}, width: 25, height: 12},
 		{name: "height", flags: []string{"--svg.height", "18"}, width: 36, height: 18},
 		{name: "unchanged", flags: []string{"--svg.width", "80"}, width: 80, height: 40},
 	}
@@ -199,23 +200,35 @@ func TestCLI_SVGDimensions(t *testing.T) {
 }
 
 func TestCLI_SVGLargeIntrinsicSize(t *testing.T) {
-	directory := t.TempDir()
-
-	input := filepath.Join(directory, "input.svg")
-	output := filepath.Join(directory, "output.png")
-
-	writeBytes(t, input, []byte(`<svg xmlns="http://www.w3.org/2000/svg" width="1000000" height="500000" viewBox="0 0 80 40"><rect width="80" height="40" fill="red"/></svg>`))
-
-	// The intrinsic raster would exceed the renderer's memory limit; explicit dimensions must avoid it.
-	run(t, icmd.Command(executable, "-s", "-i", input, "-o", output, "--svg.width", "16", "--svg.height", "8"))
-
-	actual := readPNG(t, output)
-	if actual.Bounds() != image.Rect(0, 0, 16, 8) {
-		t.Fatalf("unexpected bounds: %v", actual.Bounds())
+	cases := []svgSizeCase{
+		{name: "both", flags: []string{"--svg.width", "16", "--svg.height", "8"}, width: 16, height: 8},
+		{name: "width", flags: []string{"--svg.width", "16"}, width: 16, height: 8},
+		{name: "height", flags: []string{"--svg.height", "8"}, width: 16, height: 8},
 	}
 
-	if color.NRGBAModel.Convert(actual.At(8, 4)) != (color.NRGBA{R: 255, A: 255}) {
-		t.Fatal("rendered image is not red")
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			directory := t.TempDir()
+			input := filepath.Join(directory, "input.svg")
+			output := filepath.Join(directory, "output.png")
+
+			writeBytes(t, input, []byte(`<svg xmlns="http://www.w3.org/2000/svg" width="1000000" height="500000" viewBox="0 0 80 40"><rect width="80" height="40" fill="red"/></svg>`))
+
+			// Even one requested dimension must avoid allocating the intrinsic raster.
+			arguments := []string{"-s", "-i", input, "-o", output}
+			arguments = append(arguments, test.flags...)
+
+			run(t, icmd.Command(executable, arguments...))
+
+			actual := readPNG(t, output)
+			if actual.Bounds() != image.Rect(0, 0, test.width, test.height) {
+				t.Fatalf("unexpected bounds: %v", actual.Bounds())
+			}
+
+			if color.NRGBAModel.Convert(actual.At(8, 4)) != (color.NRGBA{R: 255, A: 255}) {
+				t.Fatal("rendered image is not red")
+			}
+		})
 	}
 }
 
@@ -238,7 +251,7 @@ func TestCLI_AVIFAnimation(t *testing.T) {
 	animation := &gif.GIF{
 		Image:     []*image.Paletted{first, second},
 		Delay:     []int{7, 13},
-		LoopCount: 0,
+		LoopCount: 2,
 	}
 
 	var buffer bytes.Buffer
@@ -271,6 +284,10 @@ func TestCLI_AVIFAnimation(t *testing.T) {
 
 	if len(actual.Image) != 2 || len(actual.Delay) != 2 || actual.Delay[0] != 7 || actual.Delay[1] != 13 {
 		t.Fatalf("unexpected animation: %d frames, delays %v", len(actual.Image), actual.Delay)
+	}
+
+	if actual.LoopCount != animation.LoopCount {
+		t.Fatalf("unexpected loop count: got %d, want %d", actual.LoopCount, animation.LoopCount)
 	}
 
 	assertPixels(t, actual.Image[0], first)

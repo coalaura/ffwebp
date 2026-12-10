@@ -1,22 +1,21 @@
 package svg
 
 import (
-	"bytes"
-	"context"
 	"errors"
 	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
 	"io"
+	"math"
 	"strings"
 
 	"github.com/coalaura/ffwebp/internal/codec"
 	"github.com/coalaura/ffwebp/internal/logx"
 	"github.com/coalaura/ffwebp/internal/opts"
-	"github.com/gen2brain/pngn"
-	"github.com/kanrichan/resvg-go"
 	"github.com/urfave/cli/v3"
+	"github.com/xo/okage"
+	"github.com/xo/okage/svg"
 )
 
 type impl struct{}
@@ -106,68 +105,34 @@ func (impl) Decode(r io.Reader) (image.Image, error) {
 		return nil, fmt.Errorf("svg: empty input")
 	}
 
-	ctx := context.Background()
+	renderer := svg.New(svg.WithDPI(float32(svgDpi)))
 
-	resvgCtx, err := resvg.NewContext(ctx)
+	document, err := renderer.Parse(svgData)
 	if err != nil {
-		return nil, fmt.Errorf("svg: failed to create resvg context: %w", err)
+		return nil, fmt.Errorf("svg: parse failed: %w", err)
 	}
 
-	defer resvgCtx.Close()
+	size := document.Tree().Size()
 
-	renderer, err := resvgCtx.NewRenderer()
-	if err != nil {
-		return nil, fmt.Errorf("svg: failed to create renderer: %w", err)
+	width, height := calculateSize(int(size.Width()), int(size.Height()), svgWidth, svgHeight)
+	if uint64(width) > math.MaxUint32 || uint64(height) > math.MaxUint32 {
+		return nil, fmt.Errorf("svg: invalid render size: %dx%d", width, height)
 	}
 
-	defer renderer.Close()
-
-	err = renderer.SetDpi(float32(svgDpi))
-	if err != nil {
-		return nil, fmt.Errorf("svg: failed to set DPI: %w", err)
+	pixmap, ok := okage.NewPixmap(uint32(width), uint32(height))
+	if !ok {
+		return nil, fmt.Errorf("svg: invalid render size: %dx%d", width, height)
 	}
 
-	err = renderer.LoadSystemFonts()
-	if err != nil {
-		logx.Printf("svg: warning: failed to load system fonts: %v\n", err)
-	}
+	logx.Printf("svg: rendering at %dx%d\n", width, height)
 
-	var pngData []byte
+	// Render the parsed tree directly to preserve integer sizing without an intrinsic-size raster.
+	transform := okage.TransformFromScale(float32(width)/size.Width(), float32(height)/size.Height())
+	pixels := pixmap.AsMut()
 
-	if svgWidth > 0 && svgHeight > 0 {
-		logx.Printf("svg: rendering at %dx%d\n", svgWidth, svgHeight)
+	svg.Render(document.Tree(), transform, &pixels)
 
-		pngData, err = renderer.RenderWithSize(svgData, uint32(svgWidth), uint32(svgHeight))
-	} else {
-		pngData, err = renderer.Render(svgData)
-	}
-
-	if err != nil {
-		return nil, fmt.Errorf("svg: render failed: %w", err)
-	}
-
-	// The renderer has no size-query API; one requested dimension needs the intrinsic aspect ratio.
-	if (svgWidth > 0) != (svgHeight > 0) {
-		config, err := pngn.DecodeConfig(bytes.NewReader(pngData))
-		if err != nil {
-			return nil, fmt.Errorf("svg: failed to read rendered size: %w", err)
-		}
-
-		width, height := calculateSize(config.Width, config.Height, svgWidth, svgHeight)
-		if width != config.Width || height != config.Height {
-			logx.Printf("svg: rendering at %dx%d (original: %dx%d)\n", width, height, config.Width, config.Height)
-
-			pngData, err = renderer.RenderWithSize(svgData, uint32(width), uint32(height))
-			if err != nil {
-				return nil, fmt.Errorf("svg: render with size failed: %w", err)
-			}
-		}
-	}
-
-	img, err := pngn.Decode(bytes.NewReader(pngData))
-	if err != nil {
-		return nil, fmt.Errorf("svg: failed to decode rendered PNG: %w", err)
-	}
+	var img image.Image = pixmap.AsRGBA()
 
 	if svgBackground != "" && !strings.EqualFold(svgBackground, "transparent") {
 		img = applyBackground(img, svgBackground)

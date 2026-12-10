@@ -12,13 +12,13 @@ require (
 	github.com/ericpauley/go-quantize v0.0.0-20200331213906-ae555eb2afa4
 	github.com/ftrvxmtrx/tga v0.0.0-20150524081124-bd8e8d5be13a
 	github.com/gen2brain/avif v0.6.0
+	github.com/gen2brain/gav1d v0.4.1
 	github.com/gen2brain/h265 v0.3.2
 	github.com/gen2brain/pngn v0.1.3
 	github.com/gonutz/xcf v0.0.0-20180404091035-c002b9533d97
 	github.com/hajimehoshi/ebiten/v2 v2.10.7
 	github.com/hhrutter/tiff v1.0.8
 	github.com/hullerob/go.farbfeld v0.0.0-20181222022525-3661193c725f
-	github.com/kanrichan/resvg-go v0.0.1
 	github.com/kriticalflare/qoi v0.0.0-20240815192827-34f66f23bcef
 	github.com/mdouchement/dng v0.0.0-20230730131840-4066c9106942
 	github.com/oov/psd v0.0.0-20260818185439-a5d50ec0acac
@@ -26,6 +26,7 @@ require (
 	github.com/sergeymakinen/go-ico v1.0.0
 	github.com/spakin/netpbm v1.4.0
 	github.com/urfave/cli/v3 v3.14.0
+	github.com/xo/okage v0.26.1
 	golang.org/x/image v0.49.0
 	golang.org/x/sys v0.51.0
 	gotest.tools/v3 v3.5.2
