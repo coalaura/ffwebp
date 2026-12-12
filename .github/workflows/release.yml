@@ -118,6 +118,8 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v4
+      with:
+        persist-credentials: false
 
     - name: Download signed artifacts
       uses: actions/download-artifact@v8
