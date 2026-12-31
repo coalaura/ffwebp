@@ -4,7 +4,7 @@ import (
 	"image"
 	"io"
 
-	"github.com/samuel/go-pcx/pcx"
+	"samuelks.com/pcx"
 
 	"github.com/coalaura/ffwebp/internal/codec"
 	"github.com/coalaura/ffwebp/internal/opts"

@@ -46,8 +46,6 @@ github.com/mdouchement/dng v0.0.0-20230730131840-4066c9106942 h1:UA97jLO4tz9u69B
 github.com/mdouchement/dng v0.0.0-20230730131840-4066c9106942/go.mod h1:pui8xMvtvG4x7qr6cUrto3et8w2np6n9cTLZFpN/ELY=
 github.com/oov/psd v0.0.0-20260818185439-a5d50ec0acac h1:fC+EOwHfg8tfu5ZsybZZMr+g4rpGxw5pPhbob9k7ThY=
 github.com/oov/psd v0.0.0-20260818185439-a5d50ec0acac/go.mod h1:GHI1bnmAcbp96z6LNfBJvtrjxhaXGkbsk967utPlvL8=
-github.com/samuel/go-pcx v1.0.0 h1:95ACqrAyz2u6fhejCzKCatxoa5bpFsF82/K9BKT/8zE=
-github.com/samuel/go-pcx v1.0.0/go.mod h1:Q4L9yY7sbcL2R2GKY2C4+rPxjnPdQDF+f4tNrqlbpmo=
 github.com/sergeymakinen/go-bmp v1.0.0 h1:SdGTzp9WvCV0A1V0mBeaS7kQAwNLdVJbmHlqNWq0R+M=
 github.com/sergeymakinen/go-bmp v1.0.0/go.mod h1:/mxlAQZRLxSvJFNIEGGLBE/m40f3ZnUifpgVDlcUIEY=
 github.com/sergeymakinen/go-ico v1.0.0 h1:uL3khgvKkY6WfAetA+RqsguClBuu7HpvBB/nq/Jvr80=
@@ -72,3 +70,5 @@ golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=
 golang.org/x/sys v0.51.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
 gotest.tools/v3 v3.5.2 h1:7koQfIKdy+I8UTetycgUqXWSDwpgv193Ka+qRsmBY8Q=
 gotest.tools/v3 v3.5.2/go.mod h1:LtdLGcnqToBH83WByAAi/wiwSFCArdFIUV/xxN4pcjA=
+samuelks.com/pcx v1.3.1 h1:FnTppM3N7nS+uN7iz/M/W1kQ/v1LTa7O07TY5wlPksE=
+samuelks.com/pcx v1.3.1/go.mod h1:Vs3/lsVf8p8ePLdc/lv6NuJg6I+PGNNPEIGtnt1gcMg=
