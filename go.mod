@@ -22,7 +22,6 @@ require (
 	github.com/kriticalflare/qoi v0.0.0-20240815192827-34f66f23bcef
 	github.com/mdouchement/dng v0.0.0-20230730131840-4066c9106942
 	github.com/oov/psd v0.0.0-20260818185439-a5d50ec0acac
-	github.com/samuel/go-pcx v1.0.0
 	github.com/sergeymakinen/go-ico v1.0.0
 	github.com/spakin/netpbm v1.4.0
 	github.com/urfave/cli/v3 v3.14.0
@@ -30,6 +29,7 @@ require (
 	golang.org/x/image v0.49.0
 	golang.org/x/sys v0.51.0
 	gotest.tools/v3 v3.5.2
+	samuelks.com/pcx v1.3.1
 )
 
 require (
